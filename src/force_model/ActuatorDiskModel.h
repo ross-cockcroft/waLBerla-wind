@@ -315,6 +315,10 @@ namespace turbine_core {
                     file.close();
                 }
 
+                if (velocities.empty()) {
+                    WALBERLA_ABORT("Cp/Ct table " << filename << " holds no data.");
+                }
+
                 this->cpct_interpolator_.setPoints(velocities.size(), velocities.data(), coeffs_rotor.data());
             }
 
