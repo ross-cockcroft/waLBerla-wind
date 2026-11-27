@@ -362,8 +362,7 @@ namespace turbine_core {
             welfordSweepVelocity(block);
         };
 
-        timeloop.add() << walberla::BeforeFunction( communication, "field communication" )
-                       << walberla::BeforeFunction( [&boundarySetup, &shiftedPeriodicity]() {
+        timeloop.add() << walberla::BeforeFunction( [&boundarySetup, &shiftedPeriodicity]() {
                             if( boundarySetup.inflowType() == InflowSetup::ShiftedPeriodic )
                                 shiftedPeriodicity();
                        }, "Shifted periodicity" )
@@ -388,7 +387,8 @@ namespace turbine_core {
                           }, "welford sweep velocity")
                        << walberla::Sweep(welfordLambdaVelocity, "welford sweep velocity");
 
-        timeloop.add() << walberla::BeforeFunction( [&]() {
+        timeloop.add() << walberla::BeforeFunction( communication, "field communication" )
+                       << walberla::BeforeFunction( [&]() {
                               farm.callback(Component::Function::UPDATE_DISCRETISATION);
                           }, "Rotation" )
                        << walberla::Sweep( evaluateDensityAndVelocity, "Evaluate density and velocity", sets::turbineSelector() )
