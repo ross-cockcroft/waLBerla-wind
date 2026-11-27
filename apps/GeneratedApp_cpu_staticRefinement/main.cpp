@@ -397,7 +397,7 @@ namespace turbine_core {
         walberla::lbm_generated::BasicRecursiveTimeStep<PdfField_T, SweepCollection_T, BoundaryCollection_T> recursiveTimestep (
         	blocks, pdfFieldCpuID, sweepCollection, boundaryCollection, communication, pdfPackInfo );
 
-        recursiveTimestep.addPostCollisionFunction([&](uint_t level) { if(level != blocks->getDepth()) return; farm.callback(Component::Function::UPDATE_DISCRETISATION); }, "Rotation");
+        recursiveTimestep.addPostCollisionFunction([&](uint_t level) { if(level != blocks->getDepth()) return; farm.advanceFinestSubstep(); farm.callback(Component::Function::UPDATE_DISCRETISATION); }, "Rotation");
         recursiveTimestep.addPostCollisionFunction([&](uint_t level) {
         if(level != blocks->getDepth()) return;
         std::vector<walberla::Block* > blocksOnLevel;

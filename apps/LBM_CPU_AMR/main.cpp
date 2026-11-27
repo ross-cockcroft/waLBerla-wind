@@ -415,7 +415,7 @@ namespace turbine_core {
         }, "Snapshot creation");
 
         // turbine handling
-        LBMMeshRefinement.addPostCollisionFunction([&](uint_t level) { if(level != blocks->getDepth()) return; farm.callback(Component::Function::UPDATE_DISCRETISATION); }, "Rotation");
+        LBMMeshRefinement.addPostCollisionFunction([&](uint_t level) { if(level != blocks->getDepth()) return; farm.advanceFinestSubstep(); farm.callback(Component::Function::UPDATE_DISCRETISATION); }, "Rotation");
         LBMMeshRefinement.addPostCollisionFunction( [&](uint_t level) {
             if(level != blocks->getDepth()) return;
             std::vector<walberla::Block*> blocksOnLevel;
