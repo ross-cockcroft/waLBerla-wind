@@ -354,8 +354,10 @@ namespace turbine_core {
 
         // driving forces
         walberla::wind::FlowDriverCollection flowDriver(blocks, &timeloop, globalConfig, domainSetup, forceFieldGpuID, velocityFieldGpuID, fieldGhostLayers);
-        for( auto & block : *blocks) {
-            flowDriver(&block);
+        if(!domainSetup.snapshotHandler_->loadSnapshot) {
+            for( auto & block : *blocks) {
+                flowDriver(&block);
+            }
         }
 
         uint_t maxKernelWidth = 1;

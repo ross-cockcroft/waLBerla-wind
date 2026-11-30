@@ -304,8 +304,10 @@ namespace turbine_core {
 
         // driving forces
         walberla::wind::FlowDriverCollection flowDriver(blocks, &timeloop, globalConfig, domainSetup, forceFieldID, velocityFieldID, fieldGhostLayers);
-        for( auto & block : *blocks) {
-            flowDriver(&block);
+        if(!domainSetup.snapshotHandler_->loadSnapshot) {
+            for( auto & block : *blocks) {
+                flowDriver(&block);
+            }
         }
 
         // create communication for fields

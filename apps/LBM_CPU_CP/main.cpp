@@ -377,8 +377,10 @@ namespace turbine_core {
 
         /// flow driver
         walberla::wind::FlowDriverCollection precursorFlowDriver(precursorBlocks, &precursorTimeLoop, globalConfig, precursorDomainSetup, precursorForceFieldID, precursorVelocityFieldID, fieldGhostLayers);
-        for( auto & block : *precursorBlocks) {
-            precursorFlowDriver(&block);
+        if(!loadSnapshot) {
+            for( auto & block : *precursorBlocks) {
+                precursorFlowDriver(&block);
+            }
         }
         walberla::wind::FlowDriverCollection concurrentFlowDriver(concurrentBlocks, &concurrentTimeLoop, globalConfig, concurrentDomainSetup, concurrentForceFieldID, concurrentVelocityFieldID, fieldGhostLayers);
         for( auto & block : *concurrentBlocks) {
@@ -517,13 +519,13 @@ namespace turbine_core {
                                 << walberla::Sweep( precursorBoundaryCollection.getSweep(), "Precursor boundary handling" );
         precursorTimeLoop.add() << walberla::Sweep( precursorSweepCollection.stream() , "Precursor LBM stream sweep");
         precursorTimeLoop.add() << walberla::Sweep( precursorSweepCollection.collide() , "Precursor LBM collide sweep")
-                                << walberla::AfterFunction( precursorOutput, "Precursor VTK output" )
+                                << walberla::AfterFunction( precursorOutput, "Precursor VTK output" );
+
+        precursorTimeLoop.add() << walberla::Sweep(precursorFlowDriver, "Precursor setting driving force" )
                                 << walberla::AfterFunction( [&](){
                                     precursorDomainSetup.snapshotHandler_->createSnapshot(precursorTimeLoop.getCurrentTimeStep(),
                                         precursorBlocks, precursorPdfFieldID, precursorForceFieldID);
                                 }, "Snapshot creation");
-
-        precursorTimeLoop.add() << walberla::Sweep(precursorFlowDriver, "Precursor setting driving force" );
 
         // LBM stability check
         concurrentTimeLoop.addFuncAfterTimeStep( walberla::makeSharedFunctor( walberla::field::makeStabilityChecker< PdfField_T, FlagField_T >(globalConfig, concurrentBlocks, concurrentPdfFieldID, concurrentFlagFieldID, FluidFlagUID ) ),
