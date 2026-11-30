@@ -30,6 +30,7 @@
 #include <vector>
 
 #include <stencil/D3Q27.h>
+#include <timeloop/ITimeloop.h>
 
 #include "LineOutputLine.h"
 #include "LineOutputMacroscopicLine.h"
