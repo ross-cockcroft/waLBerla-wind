@@ -51,6 +51,9 @@ namespace turbine_core {
 
             p.srcPtr = src->pitchedPtr();
             p.dstPtr = dst->pitchedPtr();
+            p.extent = make_gpuExtent(p.srcPtr.xsize, p.srcPtr.ysize,
+                                      src->layout() == walberla::field::fzyx ? src->zAllocSize() * src->fSize()
+                                                                           : src->yAllocSize() * src->zAllocSize());
             p.kind   = gpuMemcpyDeviceToDevice;
             WALBERLA_GPU_CHECK(gpuMemcpy3D(&p))
 
