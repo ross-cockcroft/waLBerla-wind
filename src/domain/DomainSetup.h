@@ -350,7 +350,8 @@ namespace turbine_core {
                 WALBERLA_LOG_INFO_ON_ROOT("Reading the block structure from file " << snapshotHandler_->blockforestFile << "...")
 
                 // load block forest from file
-                walberla::MPIManager::instance()->useWorldComm();
+                if( !walberla::MPIManager::instance()->rankValid() )
+                    walberla::MPIManager::instance()->useWorldComm();
 
                 auto bf = std::make_shared< walberla::BlockForest >(
                         uint_t(walberla::MPIManager::instance()->rank()),
