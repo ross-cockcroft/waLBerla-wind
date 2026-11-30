@@ -485,8 +485,10 @@ namespace turbine_core {
 
         // driving forces
         walberla::wind::FlowDriverCollection precursorFlowDriver(precursorBlocks, &precursorTimeLoop, globalConfig, precursorDomainSetup, precursorForceFieldGpuID, precursorVelocityFieldGpuID, fieldGhostLayers);
-        for( auto & block : *precursorBlocks) {
-            precursorFlowDriver(&block);
+        if(!loadSnapshot) {
+            for( auto & block : *precursorBlocks) {
+                precursorFlowDriver(&block);
+            }
         }
         walberla::wind::FlowDriverCollection concurrentFlowDriver(concurrentBlocks, &concurrentTimeLoop, globalConfig, concurrentDomainSetup, concurrentForceFieldGpuID, concurrentVelocityFieldGpuID, fieldGhostLayers);
         for( auto & block : *concurrentBlocks) {
@@ -651,8 +653,9 @@ namespace turbine_core {
                                       }, "Shifted periodicity" )
                        << walberla::Sweep( precursorBoundaryCollection.getSweep(), "Boundary handling" );
         precursorTimeLoop.add() << walberla::Sweep( precursorSweepCollection.streamCollide() , "Precursor LBM streamCollide sweep")
-                        << walberla::AfterFunction( precursorOutput, "Precursor VTK output" )
+                        << walberla::AfterFunction( precursorOutput, "Precursor VTK output" );
 
+        precursorTimeLoop.add() << walberla::Sweep( precursorFlowDriver, "Precursor setting driving force" )
                         << walberla::AfterFunction( [&](){
 
                             if (precursorDomainSetup.snapshotHandler_->storeSnapshot && precursorTimeLoop.getCurrentTimeStep() % precursorDomainSetup.snapshotHandler_->snapshotFrequency == 0 && precursorTimeLoop.getCurrentTimeStep() > 0) {
@@ -665,8 +668,6 @@ namespace turbine_core {
                                     precursorBlocks, precursorPdfFieldCpuID, precursorForceFieldCpuID);
                             }
                         }, "Snapshot creation");
-
-        precursorTimeLoop.add() << walberla::Sweep( precursorFlowDriver, "Precursor setting driving force" );
 
         precursorTimeLoop.addFuncAfterTimeStep( walberla::timing::RemainingTimeLogger( precursorTimeLoop.getNrOfTimeSteps(), remainingTimeLoggerFrequency ), "Precursor remaining time logger" );
 
