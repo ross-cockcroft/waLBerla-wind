@@ -135,6 +135,9 @@ namespace turbine_core {
         auto concurrentBoundariesConfig = globalConfig->getOneBlock( "ConcurrentBoundaries" );
         domain::BoundarySetup concurrentBoundarySetup(concurrentBoundariesConfig);
         domain::DomainSetup concurrentDomainSetup ( globalConfig, concurrentBoundarySetup.periodicity() );
+        if(!concurrentDomainSetup.snapshotHandler_->blockforestFile.empty()) {
+            concurrentDomainSetup.snapshotHandler_->blockforestFile = "concurrent_" + concurrentDomainSetup.snapshotHandler_->blockforestFile;
+        }
         auto concurrentBlocks = concurrentDomainSetup.createUniformBlockForest(farm.getTurbineAABBs());
 
         if (concurrentBoundarySetup.inflowType() == InflowSetup::ShiftedPeriodic && codegen::KernelInfo::inplace) {
