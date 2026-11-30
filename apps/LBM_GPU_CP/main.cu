@@ -163,6 +163,9 @@ namespace turbine_core {
         domain::DomainSetup precursorDomainSetup ( globalConfig, precursorBoundarySetup.periodicity(), {"PrecursorOutput"} );
         auto precursorBlocks = precursorDomainSetup.createUniformBlockForest(farm.getTurbineAABBs());
         domain::DomainSetup concurrentDomainSetup ( globalConfig, concurrentBoundarySetup.periodicity() );
+        if(!concurrentDomainSetup.snapshotHandler_->blockforestFile.empty()) {
+            concurrentDomainSetup.snapshotHandler_->blockforestFile = "concurrent_" + concurrentDomainSetup.snapshotHandler_->blockforestFile;
+        }
         auto concurrentBlocks = concurrentDomainSetup.createUniformBlockForest(farm.getTurbineAABBs());
 
         farm.setBlockForest(concurrentBlocks);
