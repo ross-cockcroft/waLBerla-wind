@@ -443,7 +443,6 @@ namespace turbine_core {
         walberla::lbm_generated::BasicRecursiveTimeStepGPU<PdfGPUField_T, SweepCollection_T, BoundaryCollection_T, walberla::timeloop::SweepTimeloop<TimingPolicy_T>> recursiveTimestep (
         	blocks, pdfFieldGpuID, sweepCollection, boundaryCollection, communication, pdfPackInfo );
 
-        recursiveTimestep.addPostCollisionFunction([&](uint_t level) { if(level!=0) return; turbineOutput.write(); }, "VTK output");
         recursiveTimestep.addPostCollisionFunction([&](uint_t level) { if(level != blocks->getDepth()) return; farm.callback(Component::Function::UPDATE_DISCRETISATION); }, "Rotation");
         recursiveTimestep.addPostCollisionFunction([&](uint_t level) {
         if(level != blocks->getDepth()) return;
@@ -476,6 +475,7 @@ namespace turbine_core {
 
         recursiveTimestep.addRefinementToTimeLoop( timeloop );
 
+        timeloop.addFuncAfterTimeStep( [&]() { gpuDeviceSynchronize(); turbineOutput.write(); }, "VTK output" );
         timeloop.addFuncAfterTimeStep( [&]() {
         	if(welfordInterval && (uint_t(welfordOutputSweep.getCounter()) % welfordInterval == 0)){
         		welfordOutputSweep.setCounter(real_t(1));
