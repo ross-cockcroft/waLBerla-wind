@@ -147,9 +147,6 @@ class Timeloop:
         result.append(f"{timestep_type}<{pdf_type}, SweepCollection_T, BoundaryCollection_T{', walberla::timeloop::SweepTimeloop<TimingPolicy_T>' if self.target == Target.GPU else ''}> {self.recursive_timestep_name} (")
         result.append(f"\tblocks, {get_field_variable(Fields.PDF, self.target)}, sweepCollection, boundaryCollection, communication, pdfPackInfo );\n")
 
-        if self.vtk_output:
-            result.append(self._add_function_nonuniform(function=("VTK output", "[&](uint_t level) { if(level!=0) return; turbineOutput.write(); }"), is_sweep=False))
-
         result.append(self._add_function_nonuniform(function=("Rotation", finest_only("farm.callback(Component::Function::UPDATE_DISCRETISATION);")), is_sweep=False))
         result.append(self._add_function_nonuniform(function=("Evaluate density and velocity", "farm.evaluateDensityAndVelocity"), is_sweep=True, only_finest=True))
 
@@ -170,6 +167,10 @@ class Timeloop:
             result.append(self._add_function_nonuniform(function=("Reset communication data", finest_only("farm.callback(Component::Function::RESET_COMMUNICATION_DATA);")), is_sweep=False))
 
         result.append(f"\n{self.recursive_timestep_name}.addRefinementToTimeLoop( {self.name} );\n")
+
+        if self.vtk_output:
+            synchronize = "gpuDeviceSynchronize(); " if self.target == Target.GPU else ""
+            result.append(self.add_after_timestep(function=("VTK output", f"[&]() {{ {synchronize}turbineOutput.write(); }}")))
 
         if self.welford_output.active:
             result.append(self.add_after_timestep(function=("Welford Output Sweep", self.welford_output.after_timestep_function())))

@@ -394,7 +394,7 @@ namespace turbine_core {
             blocks, pdfFieldID, sweepCollection, boundaryCollection, communication, packInfo );
 
         //TODO add all functions here
-        LBMMeshRefinement.addPostCollisionFunction([&](uint_t level) { if(level!=0) return; turbineOutput.write(); }, "VTK output");
+        timeloop.addFuncAfterTimeStep([&]() { turbineOutput.write(); }, "VTK output");
 
         // output welford handling
         timeloop.addFuncAfterTimeStep([&]() {
