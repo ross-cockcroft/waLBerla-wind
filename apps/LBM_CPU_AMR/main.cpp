@@ -357,9 +357,6 @@ namespace turbine_core {
         auto syncMacros = [&](uint_t level){ if(level != blocks->getDepth()) return; farm.syncNextNeighbour(mpi::SYNC_MACRO, 1, false); };
         auto spreadForces = [&farm](walberla::IBlock * block){farm.spreadForces(block);};
 
-        // initial communication
-        communication->communicate();
-
         // add LBM sweep and communication to time loop
         // output
         TurbineOutput_T turbineOutput{
