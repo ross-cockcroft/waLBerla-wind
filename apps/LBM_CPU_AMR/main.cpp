@@ -425,12 +425,12 @@ namespace turbine_core {
         LBMMeshRefinement.addPostCollisionFunction(syncMacros, "Communicate macroscopic turbine data");
         LBMMeshRefinement.addPostCollisionFunction(applyControl, "Apply Control");
         LBMMeshRefinement.addPostCollisionFunction([&](uint_t level) {
-            //FIXME this does not take into account force scaling during refinement ?
+            const auto levelPressureGradient = pressure_gradient * std::pow(real_t(2), real_t(blocks->getDepth() - level));
             std::vector<walberla::Block*> blocksOnLevel;
             blocks->getBlocks(blocksOnLevel, level);
             for (auto block: blocksOnLevel) {
                 auto forceField = block->getData<VectorField_T>(forceFieldID);
-                forceField->setWithGhostLayer(std::vector<real_t>({pressure_gradient, real_t(0.0), real_t(0.0)}));
+                forceField->setWithGhostLayer(std::vector<real_t>({levelPressureGradient, real_t(0.0), real_t(0.0)}));
             }
         }, "Setting driving force");
         LBMMeshRefinement.addPostCollisionFunction([&](uint_t level) { if(level != blocks->getDepth()) return; farm.callback(Component::Function::CALCULATE_FORCES); }, "Calculate forces");
