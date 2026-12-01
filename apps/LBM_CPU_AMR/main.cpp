@@ -246,7 +246,7 @@ namespace turbine_core {
                                                                              viscosity_LU, domainSetup.domainSize_, true);
             } else if (initType == domain::DomainInitialisation::LOG_LAW) {
                 // asmuth without perturbation velocities
-                initialiser = std::make_unique<domain::AsmuthInitialisation>(blocks, uTau, flowDirection, roughnessLength, kappa, B,
+                initialiser = std::make_unique<domain::AsmuthInitialisation>(blocks, flowDirection, uTau, roughnessLength, kappa, B,
                                                                              viscosity_LU, domainSetup.domainSize_, false);
             }
 
