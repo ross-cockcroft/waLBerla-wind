@@ -865,7 +865,7 @@ namespace turbine_core {
                     calculateWindVaneVelocityOnGPU<<<1,1>>>(d_this, blockInfo, d_vaneVelocity, d_nPoints);
                     TURBINE_GPU_CHECK()
 
-                    gpuMemcpy(&h_vaneVelocity, d_vaneVelocity, sizeof(real_t), gpuMemcpyDeviceToHost);
+                    gpuMemcpy(&h_vaneVelocity, d_vaneVelocity, sizeof(Vector3<real_t>), gpuMemcpyDeviceToHost);
                     gpuMemcpy(&h_nPoints, d_nPoints, sizeof(uint_t), gpuMemcpyDeviceToHost);
                     TURBINE_GPU_CHECK()
 

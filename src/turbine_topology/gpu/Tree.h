@@ -778,7 +778,7 @@ namespace turbine_core {
                                 if( blockBB.contains(position) ) {
                                     ++nbPoints;
                                     // totalVelocity is local
-                                    totalVelocity -= orientation.getInverse().rotate(forcePoints[p].velocityLocal)[2] ; // Velocity along the hub axis
+                                    totalVelocity -= orientation.getInverse().rotate(forcePoints[p].windVelocityGlobal)[2] ; // Velocity along the hub axis
                                 }
                             }
                         } // if blade
@@ -788,6 +788,7 @@ namespace turbine_core {
                 HOST_DEVICE_PREFIX void do_calculateWindVaneVelocity( const blockforest::BlockInfo & blockInfo, Vector3<real_t> & totalVelocity, uint_t & nbPoints ) {
 
                     totalVelocity = Vector3<real_t> (0,0,0);
+                    nbPoints = uint_t(0);
 
                     for(int c = 1; c < treeLength_; ++c) {
                         if(!!(treeList_[c]->component->componentType() & ComponentType::BLADE)) {
@@ -812,7 +813,7 @@ namespace turbine_core {
                             if( blockBB.contains(position)) {
                                 ++nbPoints;
                                 // totalVelocity is global
-                                totalVelocity += forcePoints[0].velocityLocal; // Velocity along the hub axis
+                                totalVelocity += forcePoints[0].windVelocityGlobal; // Velocity along the hub axis
                             }
                         } // if blade
                     } // loop components
