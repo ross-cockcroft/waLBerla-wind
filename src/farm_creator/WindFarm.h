@@ -334,9 +334,14 @@ namespace turbine_core {
                             // considering a disk is represented by a point
                             // that can exist in a single block
                             if (isActuatorDisk) {
+                                real_t blockLocalDiskU{}, blockLocalDiskRho{}, blockLocalDiskCp{}, blockLocalDiskCt{};
                                 turbines_[i]->getDiskPerformance(
-                                    &block, forest_, diskU, diskRho, diskCp, diskCt
+                                    &block, forest_, blockLocalDiskU, blockLocalDiskRho, blockLocalDiskCp, blockLocalDiskCt
                                 );
+                                diskU += blockLocalDiskU;
+                                diskRho += blockLocalDiskRho;
+                                diskCp += blockLocalDiskCp;
+                                diskCt += blockLocalDiskCt;
                             }
 
                         }
